@@ -26,8 +26,8 @@ describe("loadConfig precedence", () => {
     const paths = resolvePaths({ homeOverride: tmpHome });
     const cfg = loadConfig(paths);
     expect(cfg.provider).toBe("anthropic");
-    expect(cfg.model).toBe("claude-fable-5");
-    expect(cfg.executionModel).toBe("claude-sonnet-5");
+    expect(cfg.model).toBe("claude-fable-5-2");
+    expect(cfg.executionModel).toBe("claude-sonnet-5-5");
     expect(cfg.autonomy.maxTurns).toBe(50);
   });
 
@@ -82,8 +82,8 @@ describe("loadConfig precedence", () => {
     process.env["ENTER_EXECUTION_MODEL"] = "claude-sonnet-4-6";
     expect(loadConfig(paths).executionModel).toBe("claude-sonnet-4-6");
 
-    expect(loadConfig(paths, { executionModel: "claude-sonnet-5" }).executionModel).toBe(
-      "claude-sonnet-5",
+    expect(loadConfig(paths, { executionModel: "claude-sonnet-5-5" }).executionModel).toBe(
+      "claude-sonnet-5-5",
     );
   });
 
@@ -91,7 +91,7 @@ describe("loadConfig precedence", () => {
     const paths = resolvePaths({ homeOverride: tmpHome });
     const cfg = loadConfig(paths, { model: "claude-opus-4-7" });
     expect(cfg.model).toBe("claude-opus-4-7");
-    expect(cfg.executionModel).toBe("claude-sonnet-5"); // default untouched
+    expect(cfg.executionModel).toBe("claude-sonnet-5-5"); // default untouched
   });
 
   it("deep-merges nested config blocks (config.json sets thinkingBudgets.medium, defaults keep low/high)", () => {

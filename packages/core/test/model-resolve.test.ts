@@ -28,6 +28,23 @@ describe("resolveModel", () => {
     expect(m.cost.output).toBe(15);
   });
 
+  it("resolves claude-fable-5-2 via the extra-models shim", () => {
+    const m = resolveModel("anthropic", "claude-fable-5-2");
+    expect(m.id).toBe("claude-fable-5-2");
+    expect(m.api).toBe("anthropic-messages");
+    expect(m.contextWindow).toBe(1_000_000);
+    expect(m.maxTokens).toBe(128_000);
+    expect(m.reasoning).toBe(false);
+  });
+
+  it("resolves claude-sonnet-5-5 via the extra-models shim", () => {
+    const m = resolveModel("anthropic", "claude-sonnet-5-5");
+    expect(m.id).toBe("claude-sonnet-5-5");
+    expect(m.reasoning).toBe(false);
+    expect(m.cost.input).toBe(3);
+    expect(m.cost.output).toBe(15);
+  });
+
   it("registry wins over the shim when ids collide", () => {
     // claude-opus-4-7 exists only in the registry; assert the registry entry
     // (with reasoning enabled) is returned, not a shim lookalike.

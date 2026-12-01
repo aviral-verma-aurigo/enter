@@ -84,8 +84,8 @@ export type EnterConfig = Static<typeof EnterConfigSchema>;
 
 export const DEFAULT_CONFIG: EnterConfig = {
   provider: "anthropic",
-  model: "claude-fable-5",
-  executionModel: "claude-sonnet-5",
+  model: "claude-fable-5-2",
+  executionModel: "claude-sonnet-5-5",
   thinkingLevel: "medium",
   thinkingBudgets: { low: 1024, medium: 4096, high: 16384 },
   autonomy: { maxTurns: 50, idleStallTurns: 2, wallClockMinutes: 30 },
