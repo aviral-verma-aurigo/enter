@@ -1,8 +1,8 @@
 import { Markdown, type Component } from "@earendil-works/pi-tui";
 import { brand, color, colorize } from "./color.js";
 import { markdownTheme } from "./markdown.js";
+import { renderUserBand } from "./user-band.js";
 
-const C_USER = colorize(color.cyan);
 const C_ASSISTANT_LABEL = colorize(color.green);
 const C_TOOL_RUNNING = colorize(brand.slate);
 const C_BOLD = colorize(color.bold);
@@ -127,11 +127,15 @@ export class Transcript implements Component {
         out.push("");
         continue;
       }
+      if (block.kind === "user") {
+        // The band is already exactly `width` wide, so it skips wrapLines.
+        flushPlain(plain);
+        if (out.length > 0 && out[out.length - 1] !== "") out.push("");
+        out.push(...renderUserBand(block.text, width));
+        out.push("");
+        continue;
+      }
       switch (block.kind) {
-        case "user":
-          plain.push(C_USER("» ") + block.text);
-          plain.push("");
-          break;
         case "tool":
           plain.push(...renderTool(block));
           break;

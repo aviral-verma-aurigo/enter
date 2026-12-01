@@ -7,7 +7,7 @@ import {
   TUI,
 } from "@earendil-works/pi-tui";
 import type { Agent } from "@earendil-works/pi-agent-core";
-import { brand, color, colorize } from "../tui/color.js";
+import { color, colorize } from "../tui/color.js";
 import { renderBanner } from "../tui/banner.js";
 import { editorTheme } from "../tui/theme.js";
 import { MinimalLoader } from "../tui/minimal-loader.js";
@@ -24,7 +24,6 @@ export interface TuiOptions {
 }
 
 const C_DIM = colorize(color.dim);
-const C_SPINNER = colorize(brand.slate);
 
 /**
  * Rich interactive mode. Premium-minimal layout — no horizontal rules,
@@ -38,10 +37,10 @@ const C_SPINNER = colorize(brand.slate);
  *   tip: type a message — or /help for commands …  (tip — dim)
  *
  *   ◆ Hello from Enter.                             (transcript)
- *   » what time is it?
+ *    › what time is it?                             (user — full-width grey band)
  *   ◆ It's 2026-05-13 …                             (assistant streaming)
  *
- *     ⠋ thinking…                                   (loader; hidden when idle)
+ *     ••• Thinking                                  (loader — wave dots; hidden when idle)
  *   ─────────────────────────────────────────────  (editor top border — slate)
  *   █ _input editor_
  *   ─────────────────────────────────────────────  (editor bottom border)
@@ -59,7 +58,7 @@ export async function runTuiMode(opts: TuiOptions): Promise<void> {
 
   const transcript = new Transcript();
 
-  const loader = new MinimalLoader(C_SPINNER, C_DIM, () => tui.requestRender());
+  const loader = new MinimalLoader(C_DIM, () => tui.requestRender());
 
   const editor = new Editor(tui, editorTheme(), { paddingX: 1 });
 
@@ -79,7 +78,7 @@ export async function runTuiMode(opts: TuiOptions): Promise<void> {
 
   const setBusy = (b: boolean, message?: string) => {
     busy = b;
-    loader.setMessage(b ? (message ?? "thinking…") : "");
+    loader.setMessage(b ? (message ?? "Thinking") : "");
     tui.requestRender();
   };
 
@@ -100,12 +99,12 @@ export async function runTuiMode(opts: TuiOptions): Promise<void> {
         if (ev?.type === "text_delta" && typeof ev.delta === "string") {
           writeAndRender(() => transcript.appendToAssistant(ev.delta as string));
         } else if (ev?.type === "thinking_delta" && typeof ev.delta === "string") {
-          // Show the model's live reasoning tail in the loader: `✱ last thought…`
+          // Show the model's live reasoning tail in the loader, after the dots.
           thinkingTail = (thinkingTail + ev.delta).slice(-400);
-          if (busy) loader.setMessage("✱ " + thinkingSnippet(thinkingTail));
+          if (busy) loader.setMessage(thinkingSnippet(thinkingTail));
         } else if (ev?.type === "thinking_end") {
           thinkingTail = "";
-          if (busy) loader.setMessage("thinking…");
+          if (busy) loader.setMessage("Thinking");
         }
         break;
       }
@@ -127,7 +126,7 @@ export async function runTuiMode(opts: TuiOptions): Promise<void> {
         pendingToolArgs.delete(event.toolCallId);
         const preview = formatResultPreview(event.toolName, args, event.result, event.isError);
         writeAndRender(() => transcript.pushToolEnd(event.toolCallId, event.isError, preview));
-        setBusy(true, "thinking…");
+        setBusy(true, "Thinking");
         break;
       }
       default:
@@ -163,7 +162,7 @@ export async function runTuiMode(opts: TuiOptions): Promise<void> {
     }
 
     transcript.pushUser(trimmed);
-    setBusy(true, "thinking…");
+    setBusy(true, "Thinking");
     pendingPromise = (async () => {
       try {
         await opts.agent.prompt(trimmed);
@@ -243,7 +242,7 @@ function sleep(ms: number): Promise<void> {
  */
 function thinkingSnippet(tail: string, max = 64): string {
   const lines = tail.split("\n").map((l) => l.trim()).filter((l) => l.length > 0);
-  const last = lines[lines.length - 1] ?? "thinking…";
+  const last = lines[lines.length - 1] ?? "Thinking";
   const flat = last.replace(/\s+/g, " ");
   return flat.length > max ? "…" + flat.slice(-max) : flat;
 }
