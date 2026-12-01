@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { applyNoColorFlag, color, colorEnabled, colorize } from "../src/tui/color.js";
+import {
+  applyNoColorFlag,
+  color,
+  colorEnabled,
+  colorize,
+  detectColorDepth,
+  isLightBackground,
+} from "../src/tui/color.js";
 import { renderMarkdown } from "../src/tui/markdown.js";
 import { parseArgs } from "../src/args.js";
 
@@ -55,5 +62,33 @@ describe("color switches", () => {
     process.env["NO_COLOR"] = "yes";
     applyNoColorFlag(true);
     expect(process.env["NO_COLOR"]).toBe("yes");
+  });
+});
+
+describe("detectColorDepth", () => {
+  it.each([
+    { env: { NO_COLOR: "1", COLORTERM: "truecolor" }, depth: "none" },
+    { env: { NO_COLOR: "" }, depth: "none" },
+    { env: { ENTER_NO_COLOR: "1" }, depth: "none" },
+    { env: { COLORTERM: "truecolor" }, depth: "truecolor" },
+    { env: { COLORTERM: "24bit", TERM: "xterm" }, depth: "truecolor" },
+    { env: { TERM: "xterm-256color" }, depth: "256" },
+    { env: { TERM: "xterm" }, depth: "16" },
+    { env: {}, depth: "16" },
+  ])("$env → $depth", ({ env, depth }) => {
+    expect(detectColorDepth(env)).toBe(depth);
+  });
+});
+
+describe("isLightBackground", () => {
+  it.each([
+    { env: { COLORFGBG: "0;15" }, light: true },
+    { env: { COLORFGBG: "0;7" }, light: true },
+    { env: { COLORFGBG: "0;default;15" }, light: true },
+    { env: { COLORFGBG: "15;0" }, light: false },
+    { env: { COLORFGBG: "garbage" }, light: false },
+    { env: {}, light: false },
+  ])("$env → $light", ({ env, light }) => {
+    expect(isLightBackground(env)).toBe(light);
   });
 });

@@ -44,6 +44,21 @@ Assistant replies are rendered as markdown in the terminal: headings, **bold**, 
 
 When stdout is piped or redirected (`enter --print "…" > out.md`, `| less`, CI logs), the raw markdown is written unchanged so files and scripts get exactly what the model produced. With `NO_COLOR=1` or `ENTER_NO_COLOR=1`, formatting keeps its structure (bullets, wrapping, boxed tables, indented code) but emits no color escapes.
 
+## Conversation view
+
+In the rich UI, your messages and Enter's replies are styled differently so the conversation is easy to scan:
+
+```
+ › how does the delegate find the API key?                 ← your message, on a soft grey band
+
+◆ It checks ANTHROPIC_API_KEY first, then falls back to    ← Enter's reply
+  the anthropic entry in ~/.enter/keys.json.
+```
+
+- **Your messages** sit on a full-width grey band that starts with `›`. Long messages wrap inside the band. The band is dark grey on dark terminals and light grey on light ones; the theme is read from `COLORFGBG` when the terminal sets it, and assumed dark otherwise. On terminals limited to 16 colors, or with `NO_COLOR=1` / `ENTER_NO_COLOR=1`, the band becomes a `│` bar down the side.
+- **Enter's replies** start with `◆` and render as formatted markdown (see above).
+- **While Enter works**, a status line above the input shows three dots with a soft glow moving through them, followed by `Thinking` or the tool call that is running. With color off it is a static `••• Thinking`.
+
 ## Tool activity
 
 Each tool call renders as a header line with a status bullet and a one-line argument summary, followed by a short result preview indented under an elbow:
@@ -57,7 +72,7 @@ Each tool call renders as a header line with a status bullet and a one-line argu
 
 - The bullet is slate while the tool is running, green on success, and red with a `· failed` suffix on error. Successful calls show elapsed time.
 - Result previews are tool-aware: `Read` collapses to `Read N lines`, `Glob` to `N files`, `Grep` to `N matching lines`. `Edit` shows a mini diff of the replaced text (`- ` removed / `+ ` added, colored red/green), and `Write` shows the first added lines. Other tools show the first few lines of output with an `… +N lines` tail. Failed calls show the error text in red.
-- In the rich UI, the status line under the transcript also surfaces the model's live reasoning while it thinks (`✱ last thought…`) and the current tool call while one runs.
+- In the rich UI, the status line under the transcript (after the moving dots) also surfaces the model's live reasoning while it thinks and the current tool call while one runs.
 - `--simple` prints the same headers append-only (header first, then a `⎿ ✓` / `⎿ ✗ failed` status line with the preview). `--print` writes compact `⏺ Tool(args)` / `⎿ ✓` lines to stderr so stdout stays clean for the final reply.
 
 ## Flags

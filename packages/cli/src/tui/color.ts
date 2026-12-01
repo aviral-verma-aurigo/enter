@@ -49,6 +49,32 @@ export function applyNoColorFlag(noColor: boolean): void {
   process.env["NO_COLOR"] ??= "1";
 }
 
+/** How rich the terminal's color support is. `none` means styling is off. */
+export type ColorDepth = "none" | "16" | "256" | "truecolor";
+
+/**
+ * Detect color depth from the environment. Read at call time (like
+ * `colorEnabled`) so `--no-color` parsed after import still applies.
+ */
+export function detectColorDepth(env: NodeJS.ProcessEnv = process.env): ColorDepth {
+  if (env["NO_COLOR"] !== undefined || env["ENTER_NO_COLOR"] === "1") return "none";
+  if (env["COLORTERM"] === "truecolor" || env["COLORTERM"] === "24bit") return "truecolor";
+  if ((env["TERM"] ?? "").includes("256color")) return "256";
+  return "16";
+}
+
+/**
+ * Best-effort light-theme detection via `COLORFGBG` ("fg;bg" or "fg;x;bg"),
+ * which some terminals export. Background 7 or 15 means light. Anything else,
+ * including an unset variable, is treated as dark.
+ */
+export function isLightBackground(env: NodeJS.ProcessEnv = process.env): boolean {
+  const raw = env["COLORFGBG"];
+  if (!raw) return false;
+  const bg = raw.split(";").pop();
+  return bg === "7" || bg === "15";
+}
+
 export function colorize(fn: (s: string) => string): (s: string) => string {
   return (s) => (colorEnabled() ? fn(s) : s);
 }
